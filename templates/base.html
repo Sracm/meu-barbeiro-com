@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#1c1917">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,11 +16,14 @@
   <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   {% block extra_head %}{% endblock %}
 </head>
+
 <body>
   <header class="navbar">
     <div class="nav-inner">
@@ -31,13 +36,17 @@
         <a href="{{ url_for('home') }}" class="nav-pill {% if request.path == '/' %}active{% endif %}">
           <i class="fa-solid fa-users"></i> Barbeiros
         </a>
-        <a href="{{ url_for('minha_agenda') }}" class="nav-pill {% if request.path == '/minha-agenda' %}active{% endif %}">
+        <a href="{{ url_for('minha_agenda') }}"
+          class="nav-pill {% if request.path == '/minha-agenda' %}active{% endif %}">
           <i class="fa-solid fa-calendar-check"></i> Minha Agenda
           {% if pre_agendamentos_count > 0 %}
-            <span style="background:#f59e0b; color:#1c1917; font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:99px;">{{ pre_agendamentos_count }}</span>
+          <span
+            style="background:#f59e0b; color:#1c1917; font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:99px;">{{
+            pre_agendamentos_count }}</span>
           {% endif %}
         </a>
-        <a href="{{ url_for('agenda_barbeiro') }}" class="nav-pill {% if '/agenda-barbeiro' in request.path %}active{% endif %}">
+        <a href="{{ url_for('agenda_barbeiro') }}"
+          class="nav-pill {% if '/agenda-barbeiro' in request.path %}active{% endif %}">
           <i class="fa-solid fa-shop"></i> Agenda do Barbeiro
         </a>
         <button type="button" id="btnInstallAppNav" class="nav-pill" onclick="abrirInstalacaoApp()"
@@ -45,14 +54,15 @@
           <i class="fa-solid fa-mobile-screen-button"></i> Baixar App
         </button>
         {% if cliente_logado %}
-          <a href="{{ url_for('minha_agenda') }}" class="nav-pill cta">
-            <i class="fa-solid fa-user-check"></i> {{ cliente_logado.nome.split()[0] }}
-          </a>
-          <a href="{{ url_for('sair_cliente') }}" class="nav-pill" title="Sair"><i class="fa-solid fa-right-from-bracket"></i></a>
+        <a href="{{ url_for('minha_agenda') }}" class="nav-pill cta">
+          <i class="fa-solid fa-user-check"></i> {{ cliente_logado.nome.split()[0] }}
+        </a>
+        <a href="{{ url_for('sair_cliente') }}" class="nav-pill" title="Sair"><i
+            class="fa-solid fa-right-from-bracket"></i></a>
         {% else %}
-          <a href="{{ url_for('entrar_view') }}" class="nav-pill cta">
-            <i class="fa-solid fa-id-card"></i> Entrar com CPF
-          </a>
+        <a href="{{ url_for('entrar_view') }}" class="nav-pill cta">
+          <i class="fa-solid fa-id-card"></i> Entrar com CPF
+        </a>
         {% endif %}
       </nav>
     </div>
@@ -60,14 +70,15 @@
 
   <main class="container">
     {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        {% for cat, msg in messages %}
-          <div class="alert {{ cat }}">
-            <i class="fa-solid {% if cat == 'danger' %}fa-circle-exclamation{% elif cat == 'warning' %}fa-bell{% else %}fa-circle-check{% endif %}"></i>
-            <span>{{ msg }}</span>
-          </div>
-        {% endfor %}
-      {% endif %}
+    {% if messages %}
+    {% for cat, msg in messages %}
+    <div class="alert {{ cat }}">
+      <i
+        class="fa-solid {% if cat == 'danger' %}fa-circle-exclamation{% elif cat == 'warning' %}fa-bell{% else %}fa-circle-check{% endif %}"></i>
+      <span>{{ msg }}</span>
+    </div>
+    {% endfor %}
+    {% endif %}
     {% endwith %}
 
     {% block content %}{% endblock %}
@@ -75,60 +86,82 @@
 
   <!-- NAVEGAÇÃO INFERIOR MOBILE -->
   <nav class="mobile-nav">
-    <a href="{{ url_for('home') }}" class="m-link {% if request.path == '/' or '/barbeiro/' in request.path %}active{% endif %}">
+    <a href="{{ url_for('home') }}"
+      class="m-link {% if request.path == '/' or '/barbeiro/' in request.path %}active{% endif %}">
       <i class="fa-solid fa-scissors"></i><span>Barbeiros</span>
     </a>
     <a href="{{ url_for('minha_agenda') }}" class="m-link {% if request.path == '/minha-agenda' %}active{% endif %}">
       <i class="fa-solid fa-calendar-check"></i><span>Minha Agenda</span>
     </a>
-    <a href="{{ url_for('agenda_barbeiro') }}" class="m-link {% if '/agenda-barbeiro' in request.path %}active{% endif %}">
+    <a href="{{ url_for('agenda_barbeiro') }}"
+      class="m-link {% if '/agenda-barbeiro' in request.path %}active{% endif %}">
       <i class="fa-solid fa-clock"></i><span>Barbeiro</span>
     </a>
-    <a href="{{ url_for('entrar_view') if not cliente_logado else url_for('minha_agenda') }}" class="m-link {% if request.path == '/entrar' %}active{% endif %}">
+    <a href="{{ url_for('entrar_view') if not cliente_logado else url_for('minha_agenda') }}"
+      class="m-link {% if request.path == '/entrar' %}active{% endif %}">
       <i class="fa-solid fa-user"></i><span>{{ cliente_logado.nome.split()[0] if cliente_logado else 'CPF' }}</span>
     </a>
   </nav>
 
   <!-- BANNER & MODAL DE INSTALAÇÃO DO APP (ANDROID & IPHONE/APPLE) -->
-  <div id="pwaInstallBanner" style="display:none; position:fixed; bottom:74px; left:14px; right:14px; max-width:460px; margin:0 auto; z-index:999; background:linear-gradient(135deg,#1c1917,#292524); color:#faf8f5; border:1px solid rgba(245,158,11,0.45); border-radius:18px; padding:12px 14px; box-shadow:0 16px 36px rgba(0,0,0,0.38); align-items:center; justify-content:space-between; gap:12px;">
+  <div id="pwaInstallBanner"
+    style="display:none; position:fixed; bottom:74px; left:14px; right:14px; max-width:460px; margin:0 auto; z-index:999; background:linear-gradient(135deg,#1c1917,#292524); color:#faf8f5; border:1px solid rgba(245,158,11,0.45); border-radius:18px; padding:12px 14px; box-shadow:0 16px 36px rgba(0,0,0,0.38); align-items:center; justify-content:space-between; gap:12px;">
     <div style="display:flex; align-items:center; gap:10px;">
-      <img src="{{ url_for('static', filename='img/icon-192.png') }}" alt="MeuBarbeiro" style="width:42px; height:42px; border-radius:11px; border:1px solid rgba(245,158,11,0.5);">
+      <img src="{{ url_for('static', filename='img/icon-192.png') }}" alt="MeuBarbeiro"
+        style="width:42px; height:42px; border-radius:11px; border:1px solid rgba(245,158,11,0.5);">
       <div>
         <strong style="font-size:13.5px; display:block; color:#fff;">Instalar App MeuBarbeiro</strong>
         <span style="font-size:11.5px; color:#d6d3d1;">Acesso rápido em tela cheia no Android e iPhone</span>
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:6px;">
-      <button type="button" onclick="abrirInstalacaoApp()" style="background:#f59e0b; color:#1c1917; border:none; border-radius:10px; padding:8px 12px; font-weight:800; font-size:12px; cursor:pointer; font-family:inherit; white-space:nowrap;">Instalar</button>
-      <button type="button" onclick="fecharBannerApp()" style="background:rgba(255,255,255,0.12); color:#e7e5e4; border:none; border-radius:8px; width:28px; height:28px; cursor:pointer; font-size:15px;">&times;</button>
+      <button type="button" onclick="abrirInstalacaoApp()"
+        style="background:#f59e0b; color:#1c1917; border:none; border-radius:10px; padding:8px 12px; font-weight:800; font-size:12px; cursor:pointer; font-family:inherit; white-space:nowrap;">Instalar</button>
+      <button type="button" onclick="fecharBannerApp()"
+        style="background:rgba(255,255,255,0.12); color:#e7e5e4; border:none; border-radius:8px; width:28px; height:28px; cursor:pointer; font-size:15px;">&times;</button>
     </div>
   </div>
 
-  <div id="modalInstalarApp" style="display:none; position:fixed; inset:0; z-index:10000; background:rgba(12,10,9,0.72); backdrop-filter:blur(5px); align-items:center; justify-content:center; padding:18px;">
-    <div style="background:#ffffff; color:#1c1917; border-radius:22px; max-width:430px; width:100%; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.35);">
-      <div style="background:linear-gradient(135deg,#1c1917,#292524); color:#ffffff; padding:18px 20px; display:flex; align-items:center; justify-content:space-between;">
+  <div id="modalInstalarApp"
+    style="display:none; position:fixed; inset:0; z-index:10000; background:rgba(12,10,9,0.72); backdrop-filter:blur(5px); align-items:center; justify-content:center; padding:18px;">
+    <div
+      style="background:#ffffff; color:#1c1917; border-radius:22px; max-width:430px; width:100%; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.35);">
+      <div
+        style="background:linear-gradient(135deg,#1c1917,#292524); color:#ffffff; padding:18px 20px; display:flex; align-items:center; justify-content:space-between;">
         <div style="display:flex; align-items:center; gap:12px;">
-          <img src="{{ url_for('static', filename='img/icon-192.png') }}" alt="MeuBarbeiro" style="width:46px; height:46px; border-radius:12px; border:1.5px solid #f59e0b;">
+          <img src="{{ url_for('static', filename='img/icon-192.png') }}" alt="MeuBarbeiro"
+            style="width:46px; height:46px; border-radius:12px; border:1.5px solid #f59e0b;">
           <div>
             <strong style="font-size:16px; display:block;">Baixar App MeuBarbeiro</strong>
             <span style="font-size:11.5px; color:#fbbf24;">Android (Chrome) &amp; Apple iPhone (Safari)</span>
           </div>
         </div>
-        <button type="button" onclick="document.getElementById('modalInstalarApp').style.display='none'" style="background:rgba(255,255,255,0.16); color:#fff; border:none; width:32px; height:32px; border-radius:9px; font-size:18px; cursor:pointer;">&times;</button>
+        <button type="button" onclick="document.getElementById('modalInstalarApp').style.display='none'"
+          style="background:rgba(255,255,255,0.16); color:#fff; border:none; width:32px; height:32px; border-radius:9px; font-size:18px; cursor:pointer;">&times;</button>
       </div>
       <div style="padding:18px 20px; font-size:13.5px; line-height:1.55;">
-        <div id="boxInstAndroid" style="background:#f0fdf4; border:1px solid #86efac; border-radius:14px; padding:13px 14px; margin-bottom:12px;">
-          <strong style="color:#166534; display:block; margin-bottom:4px;"><i class="fa-brands fa-android"></i> Android (Chrome / Samsung)</strong>
-          <span id="txtInstAndroid">Toque no botão abaixo ou abra o menu <strong>⋮</strong> do Chrome e toque em <strong>"Instalar aplicativo"</strong>.</span>
-          <button type="button" id="btnPromptNativo" onclick="dispararPromptAndroid()" style="display:none; margin-top:10px; width:100%; background:#059669; color:#fff; border:none; border-radius:10px; padding:10px; font-weight:800; font-size:13.5px; cursor:pointer; font-family:inherit;">
+        <div id="boxInstAndroid"
+          style="background:#f0fdf4; border:1px solid #86efac; border-radius:14px; padding:13px 14px; margin-bottom:12px;">
+          <strong style="color:#166534; display:block; margin-bottom:4px;"><i class="fa-brands fa-android"></i> Android
+            (Chrome / Samsung)</strong>
+          <span id="txtInstAndroid">Toque no botão abaixo ou abra o menu <strong>⋮</strong> do Chrome e toque em
+            <strong>"Instalar aplicativo"</strong>.</span>
+          <button type="button" id="btnPromptNativo" onclick="dispararPromptAndroid()"
+            style="display:none; margin-top:10px; width:100%; background:#059669; color:#fff; border:none; border-radius:10px; padding:10px; font-weight:800; font-size:13.5px; cursor:pointer; font-family:inherit;">
             <i class="fa-solid fa-download"></i> Instalar Agora em 1 Toque
           </button>
         </div>
         <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:14px; padding:13px 14px;">
-          <strong style="color:#0f172a; display:block; margin-bottom:4px;"><i class="fa-brands fa-apple"></i> iPhone / iPad (Safari)</strong>
-          <div>1. Toque no ícone <strong>Compartilhar</strong> <span style="display:inline-block; background:#e2e8f0; padding:1px 6px; border-radius:6px; font-weight:800;">⬆️</span> na barra inferior do Safari.</div>
-          <div style="margin-top:4px;">2. Role para baixo e toque em <strong>"Adicionar à Tela de Início"</strong> <span style="display:inline-block; background:#e2e8f0; padding:1px 6px; border-radius:6px; font-weight:800;">＋</span>.</div>
-          <div style="margin-top:4px;">3. Toque em <strong>"Adicionar"</strong> — o ícone dourado do MeuBarbeiro aparecerá junto aos seus apps!</div>
+          <strong style="color:#0f172a; display:block; margin-bottom:4px;"><i class="fa-brands fa-apple"></i> iPhone /
+            iPad (Safari)</strong>
+          <div>1. Toque no ícone <strong>Compartilhar</strong> <span
+              style="display:inline-block; background:#e2e8f0; padding:1px 6px; border-radius:6px; font-weight:800;">⬆️</span>
+            na barra inferior do Safari.</div>
+          <div style="margin-top:4px;">2. Role para baixo e toque em <strong>"Adicionar à Tela de Início"</strong> <span
+              style="display:inline-block; background:#e2e8f0; padding:1px 6px; border-radius:6px; font-weight:800;">＋</span>.
+          </div>
+          <div style="margin-top:4px;">3. Toque em <strong>"Adicionar"</strong> — o ícone dourado do MeuBarbeiro
+            aparecerá junto aos seus apps!</div>
         </div>
       </div>
     </div>
@@ -137,7 +170,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+        navigator.serviceWorker.register('/service-worker.js').catch(() => { });
       });
     }
 
@@ -189,4 +222,5 @@
 
   {% block extra_scripts %}{% endblock %}
 </body>
+
 </html>
