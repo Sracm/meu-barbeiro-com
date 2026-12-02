@@ -1,0 +1,22 @@
+{
+  "appId": "com.meubarbeiro.app",
+  "appName": "MeuBarbeiro",
+  "webDir": "www",
+  "server": {
+    "url": "https://meu-barbeiro-com.onrender.com",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1800,
+      "backgroundColor": "#1c1917",
+      "showSpinner": true,
+      "spinnerColor": "#f59e0b"
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#1c1917"
+    }
+  }
+}

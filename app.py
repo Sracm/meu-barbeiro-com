@@ -663,6 +663,14 @@ def api_barbeiro_desbloquear(bloq_id):
     return redirect(url_for("agenda_barbeiro", barbeiro_id=barb_id, data=data_b))
 
 
+@app.route("/service-worker.js")
+def service_worker_file():
+    resp = send_from_directory(os.path.join(BASE_DIR, "static"), "service-worker.js")
+    resp.headers["Content-Type"] = "application/javascript"
+    resp.headers["Service-Worker-Allowed"] = "/"
+    return resp
+
+
 if __name__ == "__main__":
     print("💈 MeuBarbeiro.com rodando na porta 5850...")
     app.run(host="0.0.0.0", port=5850, debug=False, threaded=True)

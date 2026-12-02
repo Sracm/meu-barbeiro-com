@@ -1,15 +1,42 @@
 {
+  "id": "/",
   "name": "MeuBarbeiro.com — Agendamento Inteligente",
   "short_name": "MeuBarbeiro",
+  "description": "Escolha seu barbeiro, agende seu corte em segundos e receba pré-agendamentos inteligentes.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#faf8f5",
+  "orientation": "portrait",
+  "background_color": "#1c1917",
   "theme_color": "#1c1917",
+  "lang": "pt-BR",
+  "categories": ["lifestyle", "business"],
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='44' fill='%231c1917'/><text x='50%25' y='60%25' font-size='92' text-anchor='middle' fill='%23d97706' font-family='sans-serif' font-weight='bold'>M</text></svg>",
+      "src": "/static/img/icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml"
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Agendar Corte",
+      "short_name": "Agendar",
+      "url": "/",
+      "icons": [{ "src": "/static/img/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Minha Agenda",
+      "short_name": "Agenda",
+      "url": "/minha-agenda",
+      "icons": [{ "src": "/static/img/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }

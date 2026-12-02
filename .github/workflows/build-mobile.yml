@@ -1,0 +1,44 @@
+name: Build Android APK (MeuBarbeiro App)
+
+on:
+  workflow_dispatch:
+    inputs:
+      server_url:
+        description: 'URL HTTPS fixa do MeuBarbeiro.com na nuvem (ex: https://meu-barbeiro-com.onrender.com)'
+        required: true
+        default: 'https://meu-barbeiro-com.onrender.com'
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Instalar dependencias Capacitor e gerar projeto Android
+        working-directory: mobile_app
+        run: |
+          node -e "const fs=require('fs'); const cfg=JSON.parse(fs.readFileSync('capacitor.config.json','utf8')); cfg.server.url='${{ github.event.inputs.server_url }}'; fs.writeFileSync('capacitor.config.json', JSON.stringify(cfg,null,2));"
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Compilar APK Debug instalavel em qualquer Android
+        working-directory: mobile_app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Publicar APK como artefato para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: MeuBarbeiro-Android-APK
+          path: mobile_app/android/app/build/outputs/apk/debug/app-debug.apk
