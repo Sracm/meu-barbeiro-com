@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Agendar com {{ barbeiro.nome }} · MeuBarbeiro.com{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:14px;">
+  <a href="{{ url_for('home') }}" style="text-decoration:none; color:#57534e; font-weight:700; font-size:13.5px;">
+    <i class="fa-solid fa-arrow-left"></i> Voltar para todos os barbeiros
+  </a>
+</div>
+
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:24px; align-items:start;">
+  <!-- COLUNA 1: PERFIL DO BARBEIRO -->
+  <div class="card" style="padding:0; overflow:hidden;">
+    <div style="height:340px; overflow:hidden; position:relative;">
+      <img src="{{ barbeiro.foto }}" alt="{{ barbeiro.nome }}" style="width:100%; height:100%; object-fit:cover; object-position:center 18%;">
+      <span class="rating-pill"><i class="fa-solid fa-star" style="color:#f59e0b;"></i> {{ "%.1f"|format(barbeiro.nota_media) }} ({{ barbeiro.total_avaliacoes }} avaliações)</span>
+    </div>
+    <div style="padding:22px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h1 style="font-size:26px; font-weight:800;">{{ barbeiro.nome }}</h1>
+        <span class="exp-badge">{{ barbeiro.anos_experiencia }} anos</span>
+      </div>
+      <p style="font-size:14.5px; color:#57534e; margin:10px 0 16px;">{{ barbeiro.resumo_experiencia }}</p>
+      <div style="font-size:11.5px; font-weight:800; color:#a8a29e; text-transform:uppercase; margin-bottom:8px;">Especialidades &amp; Estilos</div>
+      <div class="styles-wrap">
+        {% for st in barbeiro.estilos_lista %}
+          <span class="style-chip">{{ st }}</span>
+        {% endfor %}
+      </div>
+      <div style="background:#faf8f5; border:1px solid #e7e5e4; border-radius:14px; padding:12px 14px; font-size:13px; color:#57534e;">
+        <i class="fa-solid fa-calendar-check" style="color:#15803d;"></i> Agenda conectada em tempo real ({{ barbeiro.horario_inicio }} às {{ barbeiro.horario_fim }}).
+      </div>
+    </div>
+  </div>
+
+  <!-- COLUNA 2: AGENDAMENTO EM 3 PASSOS SIMPLES -->
+  <div>
+    <form method="POST" action="/api/agendar" id="formAgendar">
+      <input type="hidden" name="barbeiro_id" value="{{ barbeiro.id }}">
+      <input type="hidden" name="data_agenda" id="inDataAgenda" value="{{ data_sel }}">
+      <input type="hidden" name="hora_agenda" id="inHoraAgenda" value="" required>
+
+      <!-- PASSO 1: SERVIÇO -->
+      <div class="card">
+        <h2 style="font-size:19px; font-weight:800; margin-bottom:4px;">1. O que você vai fazer hoje?</h2>
+        <p style="font-size:13px; color:#57534e; margin-bottom:14px;">Escolha o serviço desejado:</p>
+        {% for s in servicos %}
+        <label class="service-opt">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <input type="radio" name="servico_id" value="{{ s.id }}" {% if loop.index == 3 %}checked{% endif %}>
+            <div>
+              <strong style="display:block; font-size:14.5px;">{{ s.nome }}</strong>
+              <span style="font-size:12px; color:#57534e;">{{ s.descricao }} · {{ s.duracao_min }} min</span>
+            </div>
+          </div>
+          <strong style="font-size:15px; color:#15803d; white-space:nowrap;">R$ {{ s.preco|moeda }}</strong>
+        </label>
+        {% endfor %}
+      </div>
+
+      <!-- PASSO 2: DIA & HORÁRIO AO VIVO -->
+      <div class="card">
+        <h2 style="font-size:19px; font-weight:800; margin-bottom:4px;">2. Escolha o Dia e o Horário</h2>
+        <p style="font-size:13px; color:#57534e; margin-bottom:14px;">Horários livres sincronizados diretamente com a agenda de {{ barbeiro.apelido }}:</p>
+
+        <div class="days-strip">
+          {% for d in dias_calendario %}
+          <button type="button" class="day-btn {% if d.data == data_sel %}active{% endif %}"
+            {% if not d.trabalha %}disabled{% endif %}
+            onclick="selecionarDia('{{ d.data }}', this)">
+            <span>{{ d.dia_sem }}</span>
+            <strong>{{ d.dia_num }}</strong>
+            <span class="dot-cnt">{% if d.trabalha %}{{ d.livres }} livres{% else %}Folga{% endif %}</span>
+          </button>
+          {% endfor %}
+        </div>
+
+        <div id="slotsContainer" class="slots-grid">
+          {% for s in slots_iniciais %}
+          <button type="button" class="slot-btn" {% if not s.disponivel %}disabled title="{{ s.motivo }}"{% endif %}
+            onclick="selecionarHora('{{ s.hora }}', this)">
+            {{ s.hora }}
+          </button>
+          {% else %}
+          <div style="grid-column:1/-1; color:#78716c; font-size:13.5px; padding:12px 0;">Sem atendimento neste dia. Escolha outra data acima.</div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- PASSO 3: SEUS DADOS + FREQUÊNCIA INTELIGENTE -->
+      <div class="card">
+        <h2 style="font-size:19px; font-weight:800; margin-bottom:4px;">3. Confirmar Agendamento</h2>
+        {% if cliente_logado %}
+          <div style="background:#ecfdf5; border:1px solid #86efac; border-radius:14px; padding:12px 14px; margin:10px 0 14px; font-size:13.5px; color:#065f46;">
+            <i class="fa-solid fa-user-check"></i> Agendando como <strong>{{ cliente_logado.nome }}</strong> (CPF {{ cliente_logado.cpf_formatado }})
+          </div>
+          <label style="display:flex; align-items:center; gap:9px; font-size:13.5px; font-weight:700; margin-bottom:12px; cursor:pointer;">
+            <input type="checkbox" name="atualizar_preferencia" checked style="width:17px; height:17px; accent-color:#c26d2d;">
+            <span>Definir {{ barbeiro.apelido }} como meu barbeiro preferido e pré-agendar o próximo corte</span>
+          </label>
+        {% else %}
+          <p style="font-size:13px; color:#57534e; margin-bottom:14px;">Preencha uma única vez — das próximas vezes basta entrar com seu CPF!</p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+            <div><label class="field-label">Seu Nome *</label><input type="text" name="nome" class="input" placeholder="Nome completo" required></div>
+            <div><label class="field-label">Seu CPF *</label><input type="text" name="cpf" class="input" placeholder="000.000.000-00" required></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+            <div><label class="field-label">E-mail *</label><input type="email" name="email" class="input" placeholder="seu@email.com" required></div>
+            <div><label class="field-label">Celular / WhatsApp *</label><input type="text" name="celular" class="input" placeholder="(11) 99999-0000" required></div>
+          </div>
+        {% endif %}
+
+        <div style="background:#fff4eb; border:1px solid #fed7aa; border-radius:14px; padding:14px; margin-bottom:14px;">
+          <label class="field-label" style="color:#9a4f1b;"><i class="fa-solid fa-repeat"></i> Frequência de Corte (Pré-Agendamento Automático)</label>
+          <select name="frequencia_dias" class="input" style="font-size:14px; padding:10px 12px;">
+            <option value="15" selected>A cada 15 dias (Quinzenal — Mais escolhido)</option>
+            <option value="7">A cada 7 dias (Toda semana)</option>
+            <option value="21">A cada 21 dias (A cada 3 semanas)</option>
+            <option value="30">A cada 30 dias (Mensal)</option>
+            <option value="0">Não pré-agendar automaticamente</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label class="field-label">Algum detalhe do corte? (Opcional)</label>
+          <input type="text" name="observacoes" class="input" placeholder="Ex: Degradê baixo, manter volume em cima...">
+        </div>
+
+        <button type="submit" class="btn btn-warm" style="width:100%; padding:15px; font-size:16px;" onclick="return validarHora()">
+          <i class="fa-solid fa-check-circle"></i> Confirmar Meu Horário
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const BARB_ID = {{ barbeiro.id }};
+
+  async function selecionarDia(dataStr, btnEl) {
+    document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+    document.getElementById('inDataAgenda').value = dataStr;
+    document.getElementById('inHoraAgenda').value = '';
+
+    const cont = document.getElementById('slotsContainer');
+    cont.innerHTML = '<div style="grid-column:1/-1; color:#78716c; font-size:13.5px; padding:10px 0;"><i class="fa-solid fa-spinner fa-spin"></i> Consultando agenda do barbeiro...</div>';
+    const resp = await fetch(`/api/horarios?barbeiro_id=${BARB_ID}&data=${encodeURIComponent(dataStr)}`);
+    const data = await resp.json();
+    if (!data.slots || data.slots.length === 0) {
+      cont.innerHTML = '<div style="grid-column:1/-1; color:#78716c; font-size:13.5px; padding:10px 0;">Sem atendimento neste dia.</div>';
+      return;
+    }
+    cont.innerHTML = data.slots.map(s =>
+      `<button type="button" class="slot-btn" ${!s.disponivel ? `disabled title="${s.motivo}"` : ''} onclick="selecionarHora('${s.hora}', this)">${s.hora}</button>`
+    ).join('');
+  }
+
+  function selecionarHora(hora, btnEl) {
+    document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+    btnEl.classList.add('selected');
+    document.getElementById('inHoraAgenda').value = hora;
+  }
+
+  function validarHora() {
+    if (!document.getElementById('inHoraAgenda').value) {
+      alert('Toque em um horário disponível no Passo 2 antes de confirmar!');
+      return false;
+    }
+    return true;
+  }
+</script>
+{% endblock %}

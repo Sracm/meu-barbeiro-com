@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Agenda Conectada do Barbeiro · MeuBarbeiro.com{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px; margin-bottom:20px;">
+  <div>
+    <span class="hero-badge" style="background:#dcfce7; color:#15803d;"><i class="fa-solid fa-link"></i> CONECTIVIDADE EM TEMPO REAL COM O APP DO CLIENTE</span>
+    <h1 style="font-size:28px; font-weight:800;">Agenda do Barbeiro — {{ barbeiro.nome }}</h1>
+    <p style="font-size:14px; color:#57534e;">Qualquer bloqueio ou confirmação feita aqui atualiza instantaneamente os horários livres para os clientes.</p>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+    <select class="input" style="width:auto; padding:9px 14px; font-size:13.5px;"
+      onchange="window.location.href='/agenda-barbeiro?barbeiro_id=' + this.value + '&data={{ data_sel }}'">
+      {% for b in barbeiros %}
+        <option value="{{ b.id }}" {% if b.id == barbeiro.id %}selected{% endif %}>{{ b.nome }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+
+<!-- RESUMO DO BARBEIRO + NAVEGAÇÃO 7 DIAS -->
+<div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap;">
+  <div style="display:flex; align-items:center; gap:14px;">
+    <img src="{{ barbeiro.foto }}" alt="{{ barbeiro.nome }}" style="width:66px; height:66px; border-radius:16px; object-fit:cover;">
+    <div>
+      <strong style="font-size:18px; display:block;">{{ barbeiro.nome }}</strong>
+      <span style="font-size:13px; color:#57534e;">{{ data_sel|data_br }} · {{ total_agendados }} agendamento(s) · Previsão dia: <strong style="color:#15803d;">R$ {{ faturamento_dia|moeda }}</strong></span>
+    </div>
+  </div>
+  <div style="display:flex; gap:7px; flex-wrap:wrap;">
+    {% for d in dias_nav %}
+      <a href="/agenda-barbeiro?barbeiro_id={{ barbeiro.id }}&data={{ d.data }}"
+        class="btn btn-sm {% if d.data == data_sel %}btn-primary{% else %}btn-outline{% endif %}">
+        {{ d.label }} {% if d.cnt > 0 %}<span style="background:#f59e0b; color:#1c1917; padding:0 6px; border-radius:99px; font-size:10.5px;">{{ d.cnt }}</span>{% endif %}
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- TIMELINE HORA A HORA CONECTADA -->
+<div class="card">
+  <h2 style="font-size:19px; font-weight:800; margin-bottom:14px;">Grade do Dia ({{ barbeiro.horario_inicio }} às {{ barbeiro.horario_fim }})</h2>
+  {% for t in timeline %}
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; border-radius:15px; margin-bottom:10px; flex-wrap:wrap;
+    {% if t.tipo == 'AGENDAMENTO' and t.item.status == 'PRE_AGENDADO' %}background:#fffbeb; border:1.5px solid #fcd34d;
+    {% elif t.tipo == 'AGENDAMENTO' %}background:#ecfdf5; border:1.5px solid #86efac;
+    {% elif t.tipo == 'BLOQUEIO' %}background:#f5f5f4; border:1.5px dashed #d6d3d1;
+    {% else %}background:#fff; border:1px solid #e7e5e4;{% endif %}">
+    <div style="display:flex; align-items:center; gap:14px;">
+      <strong style="font-size:18px; font-family:'Outfit',sans-serif; min-width:58px;">{{ t.hora }}</strong>
+      {% if t.tipo == 'AGENDAMENTO' %}
+        <div>
+          <strong style="font-size:15px; display:block;">{{ t.item.cliente_nome }} <span style="font-size:11.5px; color:#57534e; font-weight:600;">({{ t.item.cliente_celular }})</span></strong>
+          <span style="font-size:13px; color:#44403c;">{{ t.item.servico_nome }} · R$ {{ t.item.valor|moeda }}</span>
+          {% if t.item.status == 'PRE_AGENDADO' %}
+            <span style="display:inline-block; background:#f59e0b; color:#1c1917; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:99px; margin-left:6px;">PRÉ-AGENDADO (FREQUÊNCIA)</span>
+          {% elif t.item.status == 'CONCLUIDO' %}
+            <span style="display:inline-block; background:#15803d; color:#fff; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:99px; margin-left:6px;">CONCLUÍDO</span>
+          {% else %}
+            <span style="display:inline-block; background:#dcfce7; color:#15803d; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:99px; margin-left:6px;">CONFIRMADO</span>
+          {% endif %}
+        </div>
+      {% elif t.tipo == 'BLOQUEIO' %}
+        <div style="color:#78716c; font-weight:700; font-size:14px;">
+          <i class="fa-solid fa-lock"></i> Bloqueado — {{ t.item.motivo }}
+        </div>
+      {% else %}
+        <span style="color:#15803d; font-weight:700; font-size:13.5px;"><i class="fa-regular fa-circle-check"></i> Horário Livre (Visível no App do Cliente)</span>
+      {% endif %}
+    </div>
+
+    <div style="display:flex; gap:7px;">
+      {% if t.tipo == 'AGENDAMENTO' %}
+        {% if t.item.status != 'CONCLUIDO' %}
+          <form method="POST" action="/api/agendamento/{{ t.item.id }}/acao">
+            <input type="hidden" name="acao" value="CONCLUIR">
+            <button type="submit" class="btn btn-sage btn-sm"><i class="fa-solid fa-check-double"></i> Concluir</button>
+          </form>
+          <form method="POST" action="/api/agendamento/{{ t.item.id }}/acao">
+            <input type="hidden" name="acao" value="CANCELAR">
+            <button type="submit" class="btn btn-outline btn-sm">Liberar</button>
+          </form>
+        {% endif %}
+      {% elif t.tipo == 'BLOQUEIO' %}
+        <form method="POST" action="/api/barbeiro/desbloquear/{{ t.item.id }}">
+          <input type="hidden" name="barbeiro_id" value="{{ barbeiro.id }}">
+          <input type="hidden" name="data_bloqueio" value="{{ data_sel }}">
+          <button type="submit" class="btn btn-outline btn-sm"><i class="fa-solid fa-lock-open"></i> Desbloquear</button>
+        </form>
+      {% else %}
+        <form method="POST" action="/api/barbeiro/bloquear">
+          <input type="hidden" name="barbeiro_id" value="{{ barbeiro.id }}">
+          <input type="hidden" name="data_bloqueio" value="{{ data_sel }}">
+          <input type="hidden" name="hora_bloqueio" value="{{ t.hora }}">
+          <input type="hidden" name="motivo" value="Intervalo / Compromisso">
+          <button type="submit" class="btn btn-outline btn-sm"><i class="fa-solid fa-ban"></i> Bloquear Horário</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

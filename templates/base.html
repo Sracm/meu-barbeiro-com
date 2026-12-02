@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1c1917">
+  <title>{% block title %}MeuBarbeiro.com{% endblock %} · Agendamento Inteligente</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="{{ url_for('home') }}" class="brand">
+        <span class="brand-mark"><i class="fa-solid fa-scissors"></i></span>
+        <strong>MeuBarbeiro<span>.com</span></strong>
+      </a>
+
+      <nav class="nav-links">
+        <a href="{{ url_for('home') }}" class="nav-pill {% if request.path == '/' %}active{% endif %}">
+          <i class="fa-solid fa-users"></i> Barbeiros
+        </a>
+        <a href="{{ url_for('minha_agenda') }}" class="nav-pill {% if request.path == '/minha-agenda' %}active{% endif %}">
+          <i class="fa-solid fa-calendar-check"></i> Minha Agenda
+          {% if pre_agendamentos_count > 0 %}
+            <span style="background:#f59e0b; color:#1c1917; font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:99px;">{{ pre_agendamentos_count }}</span>
+          {% endif %}
+        </a>
+        <a href="{{ url_for('agenda_barbeiro') }}" class="nav-pill {% if '/agenda-barbeiro' in request.path %}active{% endif %}">
+          <i class="fa-solid fa-shop"></i> Agenda do Barbeiro
+        </a>
+        {% if cliente_logado %}
+          <a href="{{ url_for('minha_agenda') }}" class="nav-pill cta">
+            <i class="fa-solid fa-user-check"></i> {{ cliente_logado.nome.split()[0] }}
+          </a>
+          <a href="{{ url_for('sair_cliente') }}" class="nav-pill" title="Sair"><i class="fa-solid fa-right-from-bracket"></i></a>
+        {% else %}
+          <a href="{{ url_for('entrar_view') }}" class="nav-pill cta">
+            <i class="fa-solid fa-id-card"></i> Entrar com CPF
+          </a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="alert {{ cat }}">
+            <i class="fa-solid {% if cat == 'danger' %}fa-circle-exclamation{% elif cat == 'warning' %}fa-bell{% else %}fa-circle-check{% endif %}"></i>
+            <span>{{ msg }}</span>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- NAVEGAÇÃO INFERIOR MOBILE -->
+  <nav class="mobile-nav">
+    <a href="{{ url_for('home') }}" class="m-link {% if request.path == '/' or '/barbeiro/' in request.path %}active{% endif %}">
+      <i class="fa-solid fa-scissors"></i><span>Barbeiros</span>
+    </a>
+    <a href="{{ url_for('minha_agenda') }}" class="m-link {% if request.path == '/minha-agenda' %}active{% endif %}">
+      <i class="fa-solid fa-calendar-check"></i><span>Minha Agenda</span>
+    </a>
+    <a href="{{ url_for('agenda_barbeiro') }}" class="m-link {% if '/agenda-barbeiro' in request.path %}active{% endif %}">
+      <i class="fa-solid fa-clock"></i><span>Barbeiro</span>
+    </a>
+    <a href="{{ url_for('entrar_view') if not cliente_logado else url_for('minha_agenda') }}" class="m-link {% if request.path == '/entrar' %}active{% endif %}">
+      <i class="fa-solid fa-user"></i><span>{{ cliente_logado.nome.split()[0] if cliente_logado else 'CPF' }}</span>
+    </a>
+  </nav>
+
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

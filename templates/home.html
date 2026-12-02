@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}MeuBarbeiro.com · Escolha seu Barbeiro{% endblock %}
+
+{% block content %}
+<!-- HERO EDITORIAL AMIGÁVEL -->
+<section class="hero-banner">
+  <div>
+    <span class="hero-badge"><i class="fa-solid fa-sparkles"></i> Simples, claro e conectado à agenda real</span>
+    <h1>Seu corte no horário certo, <span>sem complicação.</span></h1>
+    <p>
+      Conheça a experiência e o estilo de corte de cada barbeiro, escolha o dia e o horário livre em 3 toques
+      e ative o <strong>Pré-Agendamento Inteligente</strong> pela sua frequência de corte.
+    </p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="#listaBarbeiros" class="btn btn-warm"><i class="fa-solid fa-scissors"></i> Escolher meu Barbeiro</a>
+      <a href="{{ url_for('agenda_barbeiro') }}" class="btn btn-outline"><i class="fa-solid fa-calendar-days"></i> Ver Agenda Conectada</a>
+    </div>
+  </div>
+
+  <!-- ACESSO RÁPIDO POR CPF -->
+  <div class="cpf-quick-box">
+    {% if cliente_logado %}
+      <h3><i class="fa-solid fa-hand-wave" style="color:#c26d2d;"></i> Olá, {{ cliente_logado.nome.split()[0] }}!</h3>
+      <p>CPF <strong style="font-family:monospace;">{{ cliente_logado.cpf_formatado }}</strong> conectado. Frequência ativa: <strong>{% if cliente_logado.frequencia_dias > 0 %}a cada {{ cliente_logado.frequencia_dias }} dias{% else %}Manual{% endif %}</strong>.</p>
+      <a href="{{ url_for('minha_agenda') }}" class="btn btn-primary" style="width:100%;">
+        <i class="fa-solid fa-calendar-check"></i> Ver Meus Agendamentos &amp; Pré-Agendados
+      </a>
+    {% else %}
+      <h3><i class="fa-solid fa-id-card" style="color:#c26d2d;"></i> Já é cliente? Entre com seu CPF</h3>
+      <p>Veja seus agendamentos e configure sua frequência automática de corte.</p>
+      <form method="POST" action="/entrar-cpf" style="display:flex; gap:8px; margin-bottom:10px;">
+        <input type="text" name="cpf" class="input" placeholder="000.000.000-00" required style="padding:10px 12px; font-size:14px;">
+        <button type="submit" class="btn btn-primary" style="white-space:nowrap;">Entrar</button>
+      </form>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:12px;">
+        <form method="POST" action="/entrar-cpf" style="display:inline;">
+          <input type="hidden" name="cpf" value="12345678900">
+          <button type="submit" style="border:none; background:none; color:#c26d2d; font-weight:800; cursor:pointer; text-decoration:underline;">
+            Testar CPF Demo (123.456.789-00)
+          </button>
+        </form>
+        <a href="{{ url_for('entrar_view') }}" style="color:#57534e; font-weight:700;">Criar cadastro &rarr;</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- FILTROS POR ESTILO DE CORTE -->
+<div id="listaBarbeiros" style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; flex-wrap:wrap;">
+  <div>
+    <h2 style="font-size:26px; font-weight:800;">Nossos Especialistas</h2>
+    <p style="font-size:14px; color:#57534e;">Escolha pelo estilo de corte que combina com você e veja os horários livres ao vivo.</p>
+  </div>
+  <div style="display:flex; gap:7px; flex-wrap:wrap;">
+    {% for est in ['', 'Fade', 'Barboterapia', 'Tesoura', 'Cacheado', 'Clássico'] %}
+      <a href="/{% if est %}?estilo={{ est }}{% endif %}#listaBarbeiros"
+        class="btn btn-sm {% if estilo_atual == est %}btn-primary{% else %}btn-outline{% endif %}">
+        {{ est if est else 'Todos (5)' }}
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- OS 5 CARDS VISUAIS DE BARBEIROS -->
+<div class="barbers-grid">
+  {% for b in barbeiros %}
+  <article class="barber-card">
+    <div class="barber-photo-wrap">
+      <img src="{{ b.foto }}" alt="{{ b.nome }}">
+      <span class="rating-pill"><i class="fa-solid fa-star" style="color:#f59e0b;"></i> {{ "%.1f"|format(b.nota_media) }} <span style="color:#78716c; font-weight:600;">({{ b.total_avaliacoes }})</span></span>
+      <span class="next-slot-pill"><i class="fa-solid fa-clock"></i> Livre: {{ b.proximo_livre }}</span>
+    </div>
+
+    <div class="barber-body">
+      <div class="barber-top-line">
+        <h3>{{ b.nome }}</h3>
+        <span class="exp-badge">{{ b.anos_experiencia }} anos de exp.</span>
+      </div>
+
+      <p class="barber-bio">{{ b.resumo_experiencia }}</p>
+
+      <div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.6px; color:#a8a29e; margin-bottom:7px;">
+        Estilos de corte &amp; especialidades
+      </div>
+      <div class="styles-wrap">
+        {% for st in b.estilos_lista %}
+          <span class="style-chip">{{ st }}</span>
+        {% endfor %}
+      </div>
+
+      <div style="margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:12px; border-top:1px solid #f5f5f4;">
+        <span style="font-size:12px; color:#57534e; font-weight:600;"><i class="fa-regular fa-clock"></i> {{ b.horario_inicio }} às {{ b.horario_fim }}</span>
+        <a href="{{ url_for('barbeiro_detalhe', barbeiro_id=b.id) }}" class="btn btn-primary btn-sm" style="padding:10px 16px;">
+          Ver Agenda &amp; Agendar <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Minha Agenda &amp; Frequência · MeuBarbeiro.com{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:22px;">
+  <div>
+    <span class="hero-badge"><i class="fa-solid fa-id-card"></i> CPF {{ cliente.cpf_formatado }} · {{ cliente.email }} · {{ cliente.celular }}</span>
+    <h1 style="font-size:30px; font-weight:800;">Minha Agenda, {{ cliente.nome.split()[0] }}</h1>
+  </div>
+  <a href="{{ url_for('home') }}" class="btn btn-warm"><i class="fa-solid fa-plus"></i> Novo Agendamento</a>
+</div>
+
+<div style="display:grid; grid-template-columns:1.35fr 1fr; gap:22px; align-items:start;">
+  <!-- ESQUERDA: PRÉ-AGENDAMENTOS AUTOMÁTICOS + CONFIRMADOS -->
+  <div>
+    <!-- PRÉ-AGENDAMENTOS INTELIGENTES -->
+    <div class="card" style="border:2px solid #f59e0b; background:#fffdf7;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
+        <div>
+          <span style="font-size:11px; font-weight:800; color:#b45309; text-transform:uppercase; letter-spacing:0.7px;"><i class="fa-solid fa-wand-magic-sparkles"></i> PRÉ-AGENDAMENTO AUTOMÁTICO</span>
+          <h2 style="font-size:20px; font-weight:800;">Seu próximo corte já está reservado!</h2>
+        </div>
+      </div>
+
+      {% for p in pre_agendados %}
+      <div style="background:#fff; border:1px solid #fde68a; border-radius:16px; padding:16px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <img src="{{ p.barbeiro_foto }}" alt="{{ p.barbeiro_nome }}" style="width:54px; height:54px; border-radius:14px; object-fit:cover;">
+          <div>
+            <strong style="font-size:16px; display:block;">{{ p.data_agenda|data_br }} às {{ p.hora_agenda }}</strong>
+            <span style="font-size:13px; color:#57534e;">{{ p.servico_nome }} com <strong>{{ p.barbeiro_nome }}</strong> · R$ {{ p.valor|moeda }}</span>
+            <div style="font-size:11.5px; color:#b45309; font-weight:700; margin-top:2px;">{{ p.observacoes }}</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <form method="POST" action="/api/agendamento/{{ p.id }}/acao">
+            <input type="hidden" name="acao" value="CONFIRMAR">
+            <button type="submit" class="btn btn-sage btn-sm"><i class="fa-solid fa-check"></i> Confirmar</button>
+          </form>
+          <form method="POST" action="/api/agendamento/{{ p.id }}/acao">
+            <input type="hidden" name="acao" value="CANCELAR">
+            <button type="submit" class="btn btn-outline btn-sm">Cancelar</button>
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <p style="font-size:13.5px; color:#78716c;">Nenhum pré-agendamento pendente. Ative sua <strong>Frequência de Corte</strong> ao lado para o app reservar seu horário automaticamente!</p>
+      {% endfor %}
+    </div>
+
+    <!-- AGENDAMENTOS CONFIRMADOS -->
+    <div class="card">
+      <h2 style="font-size:20px; font-weight:800; margin-bottom:14px;"><i class="fa-solid fa-calendar-check" style="color:#15803d;"></i> Agendamentos Confirmados</h2>
+      {% for a in confirmados %}
+      <div style="border:1px solid #e7e5e4; border-radius:16px; padding:16px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <img src="{{ a.barbeiro_foto }}" alt="{{ a.barbeiro_nome }}" style="width:52px; height:52px; border-radius:14px; object-fit:cover;">
+          <div>
+            <strong style="font-size:16px; display:block;">{{ a.data_agenda|data_br }} às {{ a.hora_agenda }}</strong>
+            <span style="font-size:13px; color:#57534e;">{{ a.servico_nome }} com <strong>{{ a.barbeiro_nome }}</strong></span>
+            <div style="font-size:12px; color:#15803d; font-weight:700;">Código {{ a.codigo }} · R$ {{ a.valor|moeda }}</div>
+          </div>
+        </div>
+        <form method="POST" action="/api/agendamento/{{ a.id }}/acao" onsubmit="return confirm('Deseja cancelar este agendamento? O horário voltará a ficar livre para o barbeiro.');">
+          <input type="hidden" name="acao" value="CANCELAR">
+          <button type="submit" class="btn btn-outline btn-sm" style="color:#b91c1c; border-color:#fecaca;">Cancelar</button>
+        </form>
+      </div>
+      {% else %}
+      <p style="font-size:14px; color:#78716c;">Você ainda não tem horários confirmados. <a href="{{ url_for('home') }}" style="color:#c26d2d; font-weight:700;">Agendar agora &rarr;</a></p>
+      {% endfor %}
+    </div>
+
+    <!-- HISTÓRICO -->
+    {% if historico %}
+    <div class="card">
+      <h2 style="font-size:18px; font-weight:800; margin-bottom:12px;">Histórico de Cortes</h2>
+      {% for h in historico[:6] %}
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f5f5f4; font-size:13.5px;">
+        <div>
+          <strong>{{ h.servico_nome }}</strong> com {{ h.barbeiro_nome }}
+          <div style="font-size:12px; color:#78716c;">{{ h.data_agenda|data_br }} às {{ h.hora_agenda }}</div>
+        </div>
+        <span style="font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:99px; {% if h.status == 'CONCLUIDO' %}background:#dcfce7; color:#15803d;{% else %}background:#fee2e2; color:#b91c1c;{% endif %}">
+          {{ h.status }}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- DIREITA: CONFIGURADOR DE FREQUÊNCIA DE CORTE -->
+  <div class="card" style="background:#1c1917; color:#fff; border:none;">
+    <span style="font-size:11px; font-weight:800; color:#f59e0b; text-transform:uppercase; letter-spacing:0.8px;">
+      <i class="fa-solid fa-repeat"></i> ROTINA INTELIGENTE
+    </span>
+    <h2 style="font-size:22px; font-weight:800; margin:4px 0 8px;">Sua Frequência de Corte</h2>
+    <p style="font-size:13px; color:#a8a29e; margin-bottom:18px;">
+      Defina seu barbeiro favorito e de quanto em quanto tempo você corta o cabelo ou faz a barba. O MeuBarbeiro.com reserva automaticamente na agenda dele!
+    </p>
+    <form method="POST" action="/api/minha-rotina">
+      <div style="margin-bottom:12px;">
+        <label class="field-label" style="color:#e7e5e4;">Barbeiro de Preferência</label>
+        <select name="barbeiro_preferido_id" class="input" style="background:#292524; color:#fff; border-color:#44403c;">
+          {% for b in barbeiros %}
+            <option value="{{ b.id }}" {% if b.id == cliente.barbeiro_preferido_id %}selected{% endif %}>{{ b.nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="field-label" style="color:#e7e5e4;">Serviço Preferido</label>
+        <select name="servico_preferido_id" class="input" style="background:#292524; color:#fff; border-color:#44403c;">
+          {% for s in servicos %}
+            <option value="{{ s.id }}" {% if s.id == cliente.servico_preferido_id %}selected{% endif %}>{{ s.nome }} (R$ {{ s.preco|moeda }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="field-label" style="color:#e7e5e4;">Frequência de Corte</label>
+        <select name="frequencia_dias" class="input" style="background:#292524; color:#fff; border-color:#44403c;">
+          <option value="7" {% if cliente.frequencia_dias == 7 %}selected{% endif %}>A cada 7 dias (Semanal)</option>
+          <option value="15" {% if cliente.frequencia_dias == 15 %}selected{% endif %}>A cada 15 dias (Quinzenal)</option>
+          <option value="21" {% if cliente.frequencia_dias == 21 %}selected{% endif %}>A cada 21 dias (3 Semanas)</option>
+          <option value="30" {% if cliente.frequencia_dias == 30 %}selected{% endif %}>A cada 30 dias (Mensal)</option>
+          <option value="0" {% if cliente.frequencia_dias == 0 %}selected{% endif %}>Desativar pré-agendamento</option>
+        </select>
+      </div>
+      <div style="margin-bottom:18px;">
+        <label class="field-label" style="color:#e7e5e4;">Horário Preferido</label>
+        <select name="horario_preferido" class="input" style="background:#292524; color:#fff; border-color:#44403c;">
+          {% for h in ['09:00','10:00','11:00','14:00','15:00','16:00','17:00','18:00','19:00'] %}
+            <option value="{{ h }}" {% if h == cliente.horario_preferido %}selected{% endif %}>{{ h }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-warm" style="width:100%; padding:14px;">
+        <i class="fa-solid fa-sparkles"></i> Salvar &amp; Gerar Pré-Agendamento
+      </button>
+    </form>
+  </div>
+</div>
+
+<style>
+  @media (max-width: 860px) {
+    div[style*="grid-template-columns:1.35fr 1fr"] { grid-template-columns: 1fr !important; }
+  }
+</style>
+{% endblock %}

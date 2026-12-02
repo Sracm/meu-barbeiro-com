@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Entrar com CPF ou Cadastrar · MeuBarbeiro.com{% endblock %}
+
+{% block content %}
+<div style="max-width:920px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:22px; align-items:start;">
+  <!-- LOGIN RÁPIDO POR CPF -->
+  <div class="card">
+    <span class="hero-badge"><i class="fa-solid fa-id-card"></i> Acesso Instantâneo</span>
+    <h1 style="font-size:26px; font-weight:800; margin-bottom:6px;">Entrar com seu CPF</h1>
+    <p style="font-size:14px; color:#57534e; margin-bottom:18px;">
+      Sem senhas difíceis! Digite seu CPF para ver seus agendamentos, confirmar pré-agendamentos automáticos e ajustar sua frequência de corte.
+    </p>
+    <form method="POST" action="/entrar-cpf">
+      <div style="margin-bottom:14px;">
+        <label class="field-label">Número do CPF *</label>
+        <input type="text" name="cpf" class="input" placeholder="000.000.000-00" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:14px;">
+        <i class="fa-solid fa-right-to-bracket"></i> Ver Minha Agenda
+      </button>
+    </form>
+
+    <div style="margin-top:18px; padding-top:14px; border-top:1px solid #e7e5e4;">
+      <div style="font-size:12px; font-weight:700; color:#78716c; margin-bottom:8px;">Quer testar agora com um cliente pronto?</div>
+      <form method="POST" action="/entrar-cpf">
+        <input type="hidden" name="cpf" value="12345678900">
+        <button type="submit" class="btn btn-outline" style="width:100%; font-size:13px;">
+          <i class="fa-solid fa-bolt" style="color:#c26d2d;"></i> Entrar com CPF Demo: 123.456.789-00 (Antonio)
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CADASTRO COMPLETO + FREQUÊNCIA -->
+  <div class="card">
+    <span class="hero-badge" style="background:#dcfce7; color:#15803d;"><i class="fa-solid fa-user-plus"></i> Primeira Vez Aqui</span>
+    <h2 style="font-size:24px; font-weight:800; margin-bottom:6px;">Cadastro Rápido &amp; Frequência</h2>
+    <p style="font-size:13.5px; color:#57534e; margin-bottom:16px;">
+      Cadastre seu e-mail, celular e escolha de quanto em quanto tempo corta o cabelo para o app já reservar seu horário preferido.
+    </p>
+    <form method="POST" action="/cadastrar-cliente">
+      <div style="margin-bottom:10px;">
+        <label class="field-label">Nome Completo *</label>
+        <input type="text" name="nome" class="input" placeholder="Ex: João Pedro Alves" required>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+        <div>
+          <label class="field-label">CPF *</label>
+          <input type="text" name="cpf" class="input" value="{{ request.args.get('novo_cpf', '') }}" placeholder="000.000.000-00" required>
+        </div>
+        <div>
+          <label class="field-label">Celular / WhatsApp *</label>
+          <input type="text" name="celular" class="input" placeholder="(11) 99999-0000" required>
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="field-label">E-mail *</label>
+        <input type="email" name="email" class="input" placeholder="joao@email.com" required>
+      </div>
+
+      <div style="background:#faf8f5; border:1px solid #e7e5e4; border-radius:14px; padding:14px; margin-bottom:14px;">
+        <div style="font-size:12px; font-weight:800; color:#c26d2d; margin-bottom:10px; text-transform:uppercase;">
+          <i class="fa-solid fa-repeat"></i> Pré-Agendamento Inteligente
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+          <div>
+            <label class="field-label">Barbeiro Preferido</label>
+            <select name="barbeiro_preferido_id" class="input" style="padding:9px 10px; font-size:13.5px;">
+              {% for b in barbeiros %}<option value="{{ b.id }}">{{ b.nome }}</option>{% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Serviço Habitual</label>
+            <select name="servico_preferido_id" class="input" style="padding:9px 10px; font-size:13.5px;">
+              {% for s in servicos %}<option value="{{ s.id }}" {% if s.id == 3 %}selected{% endif %}>{{ s.nome }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:10px;">
+          <div>
+            <label class="field-label">Frequência de Corte</label>
+            <select name="frequencia_dias" class="input" style="padding:9px 10px; font-size:13.5px;">
+              <option value="15" selected>A cada 15 dias (Quinzenal)</option>
+              <option value="7">A cada 7 dias (Semanal)</option>
+              <option value="21">A cada 21 dias</option>
+              <option value="30">A cada 30 dias (Mensal)</option>
+              <option value="0">Apenas manual</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Horário Preferido</label>
+            <select name="horario_preferido" class="input" style="padding:9px 10px; font-size:13.5px;">
+              {% for h in ['09:00','10:00','11:00','14:00','15:00','16:00','17:00','18:00','19:00'] %}
+                <option value="{{ h }}" {% if h == '18:00' %}selected{% endif %}>{{ h }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-warm" style="width:100%; padding:14px;">
+        <i class="fa-solid fa-sparkles"></i> Criar Cadastro &amp; Ativar Pré-Agendamento
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
